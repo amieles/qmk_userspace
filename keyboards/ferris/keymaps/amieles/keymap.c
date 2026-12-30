@@ -3,46 +3,10 @@
 #    include "keymap.h"
 #endif
 
-// Tap Dance declarations
-enum {
-   TD_A_ESC,
-   TD_Z_TAB,
-   TD_Q_WIN1,
-   TD_W_WIN2,
-   TD_E_WIN3,
-   TD_R_WIN4,
-   TD_0_CTRL_ALT_DEL
-};
-
 enum custom_keycodes {
     SQL_SELECT = SAFE_RANGE,
     SQL_COUNT,
-};
-
-void zero_ctrl_alt_del_finished(tap_dance_state_t *state, void *user_data) {
-    if (state->count == 1) {
-        tap_code(KC_0);  // normal tap = 0
-    } else if (state->count == 2) {
-        // Send Ctrl+Alt+Del
-        register_code(KC_LCTL);
-        register_code(KC_LALT);
-        tap_code(KC_DEL);
-        unregister_code(KC_LALT);
-        unregister_code(KC_LCTL);
-    }
-}
-
-// Tap Dance definitions
-tap_dance_action_t tap_dance_actions[] = {
-   // Tap once for a, twice for ESC
-   [TD_A_ESC] = ACTION_TAP_DANCE_DOUBLE(KC_A, KC_ESC),
-   [TD_Z_TAB] = ACTION_TAP_DANCE_DOUBLE(KC_Z, KC_TAB),
-   [TD_Q_WIN1] = ACTION_TAP_DANCE_DOUBLE(KC_Q, LGUI(KC_1)),
-   [TD_W_WIN2] = ACTION_TAP_DANCE_DOUBLE(KC_W, LGUI(KC_2)),
-   [TD_E_WIN3] = ACTION_TAP_DANCE_DOUBLE(KC_E, LGUI(KC_3)),
-   [TD_R_WIN4] = ACTION_TAP_DANCE_DOUBLE(KC_R, LGUI(KC_4)),
-   [TD_0_CTRL_ALT_DEL] = ACTION_TAP_DANCE_FN(zero_ctrl_alt_del_finished)
-
+    CTRL_ALT_DEL,
 };
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
@@ -54,6 +18,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
             case SQL_COUNT:
                 SEND_STRING("select count(*) from ");
+                break;
+
+            case CTRL_ALT_DEL:
+                // Send Ctrl+Alt+Del
+                register_code(KC_LCTL);
+                register_code(KC_LALT);
+                tap_code(KC_DEL);
+                unregister_code(KC_LALT);
+                unregister_code(KC_LCTL);
                 break;
         }
     }
@@ -87,12 +60,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
    //--------------------------------------------------------         --------------------------------------------------------
      SQL_COUNT,    MS_BTN2,      MS_WHLU,      MS_WHLD,XXXXXXX,         MS_BTN1,   MS_ACL0,      MS_ACL1,      MS_ACL2, XXXXXXX,
    //--------------------------------------------------------         --------------------------------------------------------
-                                               TO(0),KC_LSFT,         KC_BSPC, TO(2)
+                                               KC_LSFT,XXXXXXX,         KC_BSPC, CTRL_ALT_DEL
 )
 };
-
 
 #ifdef OTHER_KEYMAP_C
 #    include OTHER_KEYMAP_C
 #endif // OTHER_KEYMAP_C
-
