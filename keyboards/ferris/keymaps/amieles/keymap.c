@@ -14,6 +14,11 @@ enum {
    TD_0_CTRL_ALT_DEL
 };
 
+enum custom_keycodes {
+    SQL_SELECT = SAFE_RANGE,
+    SQL_COUNT,
+};
+
 void zero_ctrl_alt_del_finished(tap_dance_state_t *state, void *user_data) {
     if (state->count == 1) {
         tap_code(KC_0);  // normal tap = 0
@@ -40,6 +45,22 @@ tap_dance_action_t tap_dance_actions[] = {
 
 };
 
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed) {
+        switch (keycode) {
+            case SQL_SELECT:
+                SEND_STRING("select * from ");
+                break;
+
+            case SQL_COUNT:
+                SEND_STRING("select count(*) from ");
+                break;
+        }
+    }
+
+    return true;
+}
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
    [0] = LAYOUT_split_3x5_2(
       KC_Q,        KC_W,         KC_E,         KC_R,   KC_T,         KC_Y,         KC_U,         KC_I,         KC_O,    KC_P,
@@ -62,9 +83,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
    [2] = LAYOUT_split_3x5_2(
      XXXXXXX,    XXXXXXX,        MS_UP,      XXXXXXX,XXXXXXX,         LALT(LCTL(KC_LEFT)),   LALT(LCTL(KC_RGHT)),      LGUI(KC_LEFT),      LGUI(KC_RGHT), XXXXXXX,
    //--------------------------------------------------------         --------------------------------------------------------
-     XXXXXXX,    MS_LEFT,      MS_DOWN,      MS_RGHT,XXXXXXX,         KC_LEFT,   KC_DOWN,        KC_UP,      KC_RGHT,  KC_ENT,
+     SQL_SELECT,    MS_LEFT,      MS_DOWN,      MS_RGHT,XXXXXXX,         KC_LEFT,   KC_DOWN,        KC_UP,      KC_RGHT,  KC_ENT,
    //--------------------------------------------------------         --------------------------------------------------------
-     XXXXXXX,    MS_BTN2,      MS_WHLU,      MS_WHLD,XXXXXXX,         MS_BTN1,   MS_ACL0,      MS_ACL1,      MS_ACL2, XXXXXXX,
+     SQL_COUNT,    MS_BTN2,      MS_WHLU,      MS_WHLD,XXXXXXX,         MS_BTN1,   MS_ACL0,      MS_ACL1,      MS_ACL2, XXXXXXX,
    //--------------------------------------------------------         --------------------------------------------------------
                                                TO(0),KC_LSFT,         KC_BSPC, TO(2)
 )
